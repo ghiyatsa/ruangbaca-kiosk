@@ -23,36 +23,29 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Install Dependencies
-        run: flutter pub get
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
 
       - name: Build Windows Release
-        run: flutter build windows --release
+        run: cargo build --release
 
       - name: Verify Release Artifacts
         shell: bash
         run: |
           set -euo pipefail
-          release="build/windows/x64/runner/Release"
+          release="target/release"
           test -f "$release/ruangbaca_kiosk.exe" || { echo "exe tidak ditemukan"; exit 1; }
-          test -f "$release/data/app.so" || { echo "data/app.so tidak ditemukan"; exit 1; }
-          test -d "$release/data" || { echo "folder data tidak ditemukan"; exit 1; }
-          ls -la "$release"
+          ls -la "$release/ruangbaca_kiosk.exe"
 
       # Simpan hasil build sebagai artefak Actions supaya dapat diunduh
       # untuk pengujian tanpa harus membangun ulang secara lokal.
-      # Artefak ini TIDAK masuk riwayat git (lihat .gitignore) dan berbeda
-      # dari aset rilis resmi yang dilampirkan oleh workflow release-assets.
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
           name: ruangbaca-kiosk-windows-x64
-          path: build/windows/x64/runner/Release
+          path: target/release/ruangbaca_kiosk.exe
           if-no-files-found: error
           retention-days: 14

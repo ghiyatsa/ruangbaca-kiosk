@@ -48,37 +48,30 @@ jobs:
         with:
           ref: ${{ needs['release-please'].outputs.tag_name }}
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Install Dependencies
-        run: flutter pub get
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
 
       - name: Build Windows Release
-        run: flutter build windows --release
+        run: cargo build --release
 
       - name: Verify Release Artifacts
         shell: bash
         run: |
           set -euo pipefail
-          release="build/windows/x64/runner/Release"
-          test -f "$release/ruangbaca_kiosk.exe" || { echo "exe tidak ditemukan"; exit 1; }
-          test -f "$release/data/app.so" || { echo "data/app.so tidak ditemukan"; exit 1; }
-          test -d "$release/data" || { echo "folder data tidak ditemukan"; exit 1; }
-          ls -la "$release"
+          test -f "target/release/ruangbaca_kiosk.exe" || { echo "exe tidak ditemukan"; exit 1; }
+          ls -la target/release/ruangbaca_kiosk.exe
 
-      # Zip TIDAK memuat config/ (folder itu tidak pernah dibuat oleh
-      # `flutter build`), sehingga mengekstraknya ke folder dist tidak akan
-      # menimpa config/kiosk.json milik mesin kiosk.
+      # Zip hanya berisi exe; tidak memuat config/kiosk.json, sehingga
+      # mengekstraknya ke folder dist tidak menimpa konfigurasi mesin kiosk.
       - name: Paketkan menjadi zip
         shell: pwsh
         run: |
           $tag = "${{ needs['release-please'].outputs.tag_name }}"
           $zip = "ruangbaca-kiosk-$tag-windows-x64.zip"
-          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath $zip -Force
+          Compress-Archive -Path "target/release/ruangbaca_kiosk.exe" -DestinationPath $zip -Force
           Get-Item $zip | Select-Object Name, Length
 
       - name: Lampirkan ke Release

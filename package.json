@@ -2,14 +2,14 @@
   "name": "ruangbaca-kiosk",
   "private": true,
   "type": "module",
-  "description": "Perkakas pengembangan untuk aplikasi kiosk Ruang Baca Informatika",
+  "description": "Perkakas pengembangan untuk aplikasi kiosk Ruang Baca Informatika (Rust)",
   "scripts": {
     "commitlint": "commitlint --last --verbose",
-    "format": "dart format .",
-    "format:check": "dart format --output=none --set-exit-if-changed .",
-    "lint": "flutter analyze",
-    "test": "flutter test",
-    "build": "flutter build windows --release",
+    "format": "cargo fmt",
+    "format:check": "cargo fmt --all -- --check",
+    "lint": "cargo clippy --all-targets",
+    "test": "cargo test",
+    "build": "cargo build --release",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -19,8 +19,8 @@
     "lint-staged": "^17.3.0"
   },
   "lint-staged": {
-    "*.dart": [
-      "dart format"
+    "*.rs": [
+      "cargo fmt -- --check"
     ]
   }
 }

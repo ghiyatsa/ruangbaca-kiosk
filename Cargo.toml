@@ -1,0 +1,37 @@
+[package]
+name = "ruangbaca-kiosk"
+version = "1.0.0"
+edition = "2024"
+description = "Aplikasi kiosk mandiri Ruang Baca Informatika (Windows Desktop)"
+publish = false
+
+[[bin]]
+name = "ruangbaca_kiosk"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["clock", "serde"] }
+eframe = "0.37"
+egui = "0.37"
+env_logger = "0.11"
+image = "0.25"
+log = "0.4"
+nokhwa = { version = "0.10", features = ["input-native"] }
+qrcode = "0.14"
+reqwest = { version = "0.12", features = ["json"] }
+rqrr = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+strip = true
+lto = "thin"
